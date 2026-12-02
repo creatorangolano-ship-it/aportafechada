@@ -8,7 +8,7 @@
 
 export const SITE = 'https://aportafechada.net';
 export const NOME = 'A Porta Fechada';
-export const DESCRICAO = 'Conteúdos exclusivos dos teus criadores angolanos favoritos: subscrições, publicações, mensagens e lives, com pagamentos em kwanzas.';
+export const DESCRICAO = 'Conteúdos exclusivos, mensagens e lives dos teus criadores angolanos favoritos. Cria a tua conta grátis.';
 
 /** Páginas que o Google deve indexar (e que entram no sitemap). */
 export const PUBLICAS: Record<string, { titulo: string; descricao: string }> = {
