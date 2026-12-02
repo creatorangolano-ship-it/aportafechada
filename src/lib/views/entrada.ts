@@ -18,45 +18,70 @@ export const CONVITE = 'Descobre o que está por trás da Porta Fechada';
 
 /** Página de entrada (/). A prova social já ocupa o seu lugar, para nada saltar quando as fotos chegam. */
 export function inicioHtml(): string {
-  return authShell(`<h1 class="sr-only">Entrar na A Porta Fechada</h1><form id="loginForm" class="stack" style="gap:12px" novalidate onsubmit="return false">
-     <input class="linp" id="lEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email ou nome de utilizador" aria-label="Email ou nome de utilizador">
-     ${pwField('lPass', 'Palavra-passe', 'current-password')}
+  return authShell('Entrar', `Ainda não tens conta? <a href="#registar">Criar conta grátis</a>`,
+    `<form id="loginForm" class="stack" style="gap:6px" novalidate onsubmit="return false">
+     <label class="entra-rot" for="lEmail">Email ou nome de utilizador</label>
+     <input class="linp" id="lEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Escreve o teu email ou nome">
+     <label class="entra-rot" for="lPass">Palavra-passe</label>
+     ${pwField('lPass', 'Escreve a tua palavra-passe', 'current-password', false)}
      <button type="button" class="btn link small" style="align-self:flex-start" data-act="forgot">Esqueceu a palavra-passe?</button>
      <span class="err" id="lErr" hidden></span>
      <button class="btn pri block lg" style="margin-top:6px">Entrar</button>
     </form>
-    <div class="provasocial" id="provaSocial"><span>${CONVITE}</span></div>
-    <div class="or" style="margin:4px 0">ou</div>
-    <button class="gbtn" data-act="google">${GOOGLE}Entrar com Google</button>`,
-  `<a class="lcard lnew" href="#registar">Não tem uma conta? <b>Criar conta</b></a>`);
+    <div class="or">ou entra com</div>
+    <button class="gbtn" data-act="google">${GOOGLE}Continuar com Google</button>
+    <div class="provasocial" id="provaSocial"><span>${CONVITE}</span></div>`, true);
 }
 
-export function authShell(card: string, second: string): string {
-  return `<section class="home">
-   <div class="blob-wrap" aria-hidden="true"><div class="blob"></div></div>
-   <div class="home-side">
-    <div class="lcard">
-     <div class="lbrand">${LOGO(34, 42)}<span>A Porta Fechada</span></div>
-     <p class="ltag">Os teus criadores favoritos, os conteúdos que só partilham contigo.</p>
-     ${card}
+/** Cadeado dos cartões da foto (decorativo). */
+const CADEADO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>';
+
+/**
+ * Moldura das páginas de entrada e de registo: formulário à esquerda, foto da porta à direita
+ * (no telemóvel, a foto fica em cima e o formulário sobe por cima dela).
+ * Os cartões por cima da foto são só ilustração (`aria-hidden`); nenhum fala em preços.
+ */
+export function authShell(titulo: string, sub: string, card: string, convite = false): string {
+  return `<section class="entra"><div class="entra-caixa">
+   <div class="entra-form">
+    <div class="lbrand">${LOGO(26, 32)}<span>A Porta Fechada</span></div>
+    <h1 class="entra-tit">${titulo}</h1>
+    <p class="entra-sub">${sub}</p>
+    ${card}
+   </div>
+   <div class="entra-foto">
+    <div class="entra-frase">
+     <p class="h">Os teus criadores favoritos, o que só partilham contigo</p>
+     <p class="p">Cria a tua conta grátis e segue quem gostas. Só apoias um criador se quiseres.</p>
+     ${convite ? '<a class="cta" href="#registar">És criador? Começa a ganhar ›</a>' : ''}
     </div>
-    ${second}
-   </div></section>`;
+    <div class="flut f-live" aria-hidden="true"><b></b>AO VIVO <small>agora</small></div>
+    <div class="flut f-icone" aria-hidden="true">${CADEADO}</div>
+    <div class="flut f-conta" aria-hidden="true"><span class="r1">A tua conta</span><span class="r2"><span>Criar conta</span><b>Grátis</b></span><span class="r2"><span>Seguir criadores</span><b>Grátis</b></span><span class="ok">Conta criada</span></div>
+    <div class="flut f-msg" aria-hidden="true"><span class="av">K</span><span><span class="r1">Mensagem privada</span><span class="r2">Obrigada pelo apoio! Amanhã há novidade 🔥</span></span></div>
+    <div class="flut f-novo" aria-hidden="true"><i></i><span>Nova publicação exclusiva<small>de um criador que segues</small></span></div>
+   </div>
+  </div></section>`;
 }
-export const pwField = (id: string, ph: string, ac: string): string => `<div class="pw"><input class="linp" id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}" aria-label="${ph}"><button type="button" class="eye" data-act="eye" data-for="${id}" aria-label="Mostrar palavra-passe">${ic('eye')}</button></div>`;
+/** Campo de palavra-passe com o olho. `rotulado` = false quando já há um `<label for>` visível. */
+export const pwField = (id: string, ph: string, ac: string, rotulado = true): string => `<div class="pw"><input class="linp" id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}"${rotulado ? ` aria-label="${ph}"` : ''}><button type="button" class="eye" data-act="eye" data-for="${id}" aria-label="Mostrar palavra-passe">${ic('eye')}</button></div>`;
 
 /** Formulário de registo, com os valores já escritos (se houver). */
 export function registoHtml(d: Partial<RegData>): string {
-  return authShell(`<h1 class="sr-only">Criar conta na A Porta Fechada</h1><form id="signupForm" class="stack" style="gap:12px" novalidate onsubmit="return false">
-     <input class="linp" id="rName" autocomplete="name" placeholder="Nome" aria-label="Nome" value="${esc(d.name || '')}">
-     <input class="linp" id="rEmail" type="email" autocomplete="email" placeholder="Email válido" aria-label="Email" value="${esc(d.email || '')}">
-     <select class="linp" id="rCountry" aria-label="País">${COUNTRIES.map((c) => `<option ${(d.country || 'Angola') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-     ${pwField('rPass', 'Palavra-passe', 'new-password')}
-     <p class="small muted" style="line-height:1.6">Ao clicar em “Criar conta”, confirmas que tens 18 anos ou mais e aceitas os <a href="#termos">Termos e condições</a> e a <a href="#privacidade">Política de privacidade</a>.</p>
+  return authShell('Criar conta', `Já tens conta? <a href="#inicio">Entrar</a>`,
+    `<form id="signupForm" class="stack" style="gap:6px" novalidate onsubmit="return false">
+     <label class="entra-rot" for="rName">Nome</label>
+     <input class="linp" id="rName" autocomplete="name" placeholder="O teu nome" value="${esc(d.name || '')}">
+     <label class="entra-rot" for="rEmail">Email</label>
+     <input class="linp" id="rEmail" type="email" autocomplete="email" placeholder="Um email válido" value="${esc(d.email || '')}">
+     <label class="entra-rot" for="rCountry">País</label>
+     <select class="linp" id="rCountry">${COUNTRIES.map((c) => `<option ${(d.country || 'Angola') === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+     <label class="entra-rot" for="rPass">Palavra-passe</label>
+     ${pwField('rPass', 'Escolhe uma palavra-passe', 'new-password', false)}
+     <p class="small muted" style="line-height:1.6;margin-top:8px">Ao clicar em “Criar conta”, confirmas que tens 18 anos ou mais e aceitas os <a href="#termos">Termos e condições</a> e a <a href="#privacidade">Política de privacidade</a>.</p>
      <span class="err" id="rErr" hidden></span>
-     <button class="btn pri block lg">Criar conta</button>
+     <button class="btn pri block lg" style="margin-top:6px">Criar conta</button>
     </form>
-    <div class="or" style="margin:4px 0">ou</div>
-    <button class="gbtn" data-act="google">${GOOGLE}Criar conta com Google</button>`,
-  `<a class="lcard lnew" href="#inicio">Já tem uma conta? <b>Entrar</b></a>`);
+    <div class="or">ou</div>
+    <button class="gbtn" data-act="google">${GOOGLE}Criar conta com Google</button>`);
 }
